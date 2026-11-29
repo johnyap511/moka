@@ -67,6 +67,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('brevo:sync-guests')->dailyAt('03:30')->withoutOverlapping();
         // Deposit refund portal: the day's guest link, issued when the front desk starts sending check-out messages.
         $schedule->command('refunds:issue-link')->dailyAt('09:00');
+        // Loyalty cards: count the stamps from the stays, after the morning eZee jobs. Does nothing while the card is switched off.
+        $schedule->command('loyalty:count')->dailyAt('07:10')->withoutOverlapping();
 
         // EZEE never reports a cancellation; a cancelled reservation just stops
         // appearing. Without this sweep they accumulate silently, occupying

@@ -72,6 +72,10 @@ Route::middleware('lang')->group(function () {
     Route::get('/refund/{token}',   'RefundController@show')->name('refund.show')->where('token', '[a-z0-9]{10,40}')->middleware('throttle:refund-form');
     Route::post('/refund/{token}',  'RefundController@store')->name('refund.store')->where('token', '[a-z0-9]{10,40}')->middleware('throttle:refund-submit');
 
+    /* ── Guest loyalty card: a private link, no login (29 Nov 2026) ── */
+    Route::get('/card/{token}',                 'LoyaltyCardController@show')->name('loyalty.card')->where('token', '[a-z0-9]{32}')->middleware('throttle:loyalty-card');
+    Route::get('/card/{token}/app.webmanifest', 'LoyaltyCardController@manifest')->where('token', '[a-z0-9]{32}')->middleware('throttle:loyalty-card');
+
     /* ── Property Search & Detail ───────────────────────────────────── */
     // Booking engine retired (8 Sep 2026): bookings are taken on staymoka.com. The code stays; the routes send visitors there.
     Route::get('/location/search', fn () => redirect('https://staymoka.com/', 301))->name('search');

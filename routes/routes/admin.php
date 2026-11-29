@@ -227,6 +227,24 @@ Route::post('/refunds/{refund}/deduct', 'Admin\RefundController@deduct')->name('
 Route::post('/refunds/{refund}/received', 'Admin\RefundController@received')->name('admin.refunds.received');
 Route::get('/refunds/{refund}/qr', 'Admin\RefundController@qr')->name('admin.refunds.qr');
 
+// Loyalty cards, test version: 5 direct nights, then 1 free night that MOKA pays for (29 Nov 2026)
+Route::get('/loyalty', 'Admin\LoyaltyController@index');
+Route::post('/loyalty/switch', 'Admin\LoyaltyController@turn');
+Route::post('/loyalty/cards', 'Admin\LoyaltyController@store');
+Route::get('/loyalty/cards/{card}', 'Admin\LoyaltyController@show')->where('card', '[0-9]+');
+Route::post('/loyalty/cards/{card}/copied', 'Admin\LoyaltyController@copied')->where('card', '[0-9]+');
+Route::post('/loyalty/cards/{card}/recount', 'Admin\LoyaltyController@recount')->where('card', '[0-9]+');
+Route::post('/loyalty/cards/{card}/stays', 'Admin\LoyaltyController@addStay')->where('card', '[0-9]+');
+Route::post('/loyalty/cards/{card}/stays/{stamp}/remove', 'Admin\LoyaltyController@removeStay')->where(['card' => '[0-9]+', 'stamp' => '[0-9]+']);
+Route::post('/loyalty/cards/{card}/redeem', 'Admin\LoyaltyController@redeem')->where('card', '[0-9]+');
+Route::post('/loyalty/cards/{card}/undo', 'Admin\LoyaltyController@undo')->where('card', '[0-9]+');
+Route::post('/loyalty/cards/{card}/close', 'Admin\LoyaltyController@close')->where('card', '[0-9]+');
+Route::get('/loyalty/test', 'Admin\LoyaltyController@test');
+Route::post('/loyalty/test/draw', 'Admin\LoyaltyController@draw');
+Route::get('/loyalty/free-nights', 'Admin\LoyaltyController@free');
+Route::get('/loyalty/free-nights/export', 'Admin\LoyaltyController@export');
+Route::post('/loyalty/free-nights/{reward}/recorded', 'Admin\LoyaltyController@recorded')->where('reward', '[0-9]+');
+
 // Sales commission from eZee's Transaction Detail Report (29 Sep 2026)
 Route::get('/sales-commission', 'Admin\SalesCommissionController@index')->name('admin.sales.index');
 Route::post('/sales-commission/upload', 'Admin\SalesCommissionController@upload')->name('admin.sales.upload');

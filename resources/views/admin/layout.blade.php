@@ -304,7 +304,7 @@ input[type="month"]::selection,input[type="date"]::selection{background:transpar
     </a>
     @endif
 
-    @if(admin_can('bookings.view') || admin_can('ezee.view') || admin_can('refunds.view') || admin_can('refunds.feedback'))
+    @if(admin_can('bookings.view') || admin_can('ezee.view') || admin_can('refunds.view') || admin_can('refunds.feedback') || admin_can('loyalty.view'))
     <div class="sidebar-section">Operations</div>
     @endif
     @if(admin_can('bookings.view'))
@@ -351,6 +351,13 @@ input[type="month"]::selection,input[type="date"]::selection{background:transpar
     <a href="/admin/refunds" class="sidebar-link {{ request()->is('admin/refunds*') ? 'active' : '' }}">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h2m4 0h4M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>
         Deposit refunds
+    </a>
+    @endif
+    {{-- Loyalty cards, test version (Sam, 29 Nov 2026): 5 direct nights, then 1 free night. --}}
+    @if(admin_can('loyalty.view'))
+    <a href="/admin/loyalty" class="sidebar-link {{ request()->is('admin/loyalty*') ? 'active' : '' }}">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h2m4 0h4M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+        Loyalty cards
     </a>
     @endif
 

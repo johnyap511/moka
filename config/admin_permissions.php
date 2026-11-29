@@ -65,6 +65,11 @@ return [
             'tenancy.view'     => 'View tenancy settlement statements and download their PDFs',
             'tenancy.manage'   => 'Issue and void tenancy settlement statements (Finance)',
         ],
+        'Loyalty' => [
+            'loyalty.view'     => 'See loyalty cards and copy the guest\'s card message',
+            'loyalty.manage'   => 'Add a stay to a card and record a free night',
+            'loyalty.override' => 'Switch the card on or off, make or close a card, draw the test group, confirm a stay that is not under the card\'s mobile (managers)',
+        ],
     ],
     'roles' => [
         'super_admin' => [
@@ -89,6 +94,7 @@ return [
                 'reports.generate', 'reports.units', 'reports.push', 'reports.buildings',
                 'refunds.link', 'refunds.view', 'refunds.manage', 'refunds.feedback', 'refunds.deduct',
                 'tenancy.view', 'tenancy.manage',
+                'loyalty.view', 'loyalty.manage', 'loyalty.override',
             ],
         ],
         'operations_manager' => [
@@ -108,6 +114,7 @@ return [
                 'reports.generate', 'reports.units', 'reports.push', 'reports.buildings',
                 'refunds.link', 'refunds.view', 'refunds.feedback', 'refunds.deduct',
                 'tenancy.view',
+                'loyalty.view', 'loyalty.manage', 'loyalty.override',
             ],
         ],
         'operations' => [
@@ -123,6 +130,7 @@ return [
                 'sales.own',
                 'reports.generate',
                 'refunds.link', 'refunds.view', 'refunds.deduct',
+                'loyalty.view', 'loyalty.manage',
             ],
         ],
         'finance_manager' => [
@@ -142,6 +150,7 @@ return [
                 'reports.generate', 'reports.units', 'reports.push', 'reports.buildings',
                 'refunds.link', 'refunds.view', 'refunds.manage', 'refunds.feedback', 'refunds.deduct',
                 'tenancy.view', 'tenancy.manage',
+                'loyalty.view', 'loyalty.manage', 'loyalty.override',
             ],
         ],
         'finance' => [
@@ -159,6 +168,7 @@ return [
                 'reports.generate',
                 'refunds.link', 'refunds.view', 'refunds.manage', 'refunds.feedback', 'refunds.deduct',
                 'tenancy.view', 'tenancy.manage',
+                'loyalty.view',
             ],
         ],
         'business_development' => [

@@ -39,6 +39,8 @@ class RouteServiceProvider extends ServiceProvider
         // burst cap against scripted floods and a daily cap wide enough for a whole
         // building on one shared WiFi address; the per-phone cap is in App\Support\Refunds.
         RateLimiter::for('refund-form', fn (Request $request) => Limit::perMinute(30)->by('rf-form|' . $request->ip()));
+        // Guest loyalty card: a page a guest opens now and then; this stops a script guessing links.
+        RateLimiter::for('loyalty-card', fn (Request $request) => Limit::perMinute(30)->by('loy-card|' . $request->ip()));
         RateLimiter::for('refund-submit', fn (Request $request) => [
             Limit::perMinute(6)->by('rf-burst|' . $request->ip()),
             Limit::perDay(150)->by('rf-day|' . $request->ip()),
