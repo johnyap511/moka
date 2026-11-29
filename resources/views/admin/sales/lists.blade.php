@@ -32,7 +32,7 @@
     <div class="card nl-card">
         <h2>Guests</h2>
         <div class="nl-num">{{ number_format($guests) }}</div>
-        <p class="nl-sub">guests in one list: {{ number_format($fromRefund) }} ticked "Send me MOKA offers and news" on the deposit refund form, {{ number_format($fromWebsite) }} signed up on the website{{ $fromEarlier ? ', and ' . number_format($fromEarlier) . ' are earlier guests from the old refund form (2022 to 2026)' : '' }}. {{ number_format($guestsMonth) }} asked to join in the last 30 days.</p>
+        <p class="nl-sub">guests in one list: {{ number_format($fromRefund) }} ticked the email box on the deposit refund form, {{ number_format($fromWebsite) }} signed up on the website{{ $fromEarlier ? ', and ' . number_format($fromEarlier) . ' are earlier guests from the old refund form (2022 to 2026)' : '' }}. {{ number_format($guestsMonth) }} asked to join in the last 30 days.</p>
         @if($fromEarlier)
         @php $stayParts = collect(['A: last 6 months', 'B: 6 to 12 months', 'C: 1 to 2 years', 'D: 2 to 3 years', 'E: over 3 years', 'Not known'])->filter(fn ($k) => !empty($byStay[$k]))
             ->map(fn ($k) => e(\Illuminate\Support\Str::contains($k, ': ') ? \Illuminate\Support\Str::after($k, ': ') : 'last stay not known') . ' <strong>' . number_format($byStay[$k]) . '</strong>')->implode(', '); @endphp
