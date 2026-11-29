@@ -18,6 +18,18 @@ class NewsletterGuests
     private const WEBSITE_SIGNUPS_FROM = '2026-11-27';
 
     /**
+     * The building as a guest knows it: "Alinea by MOKA" is "Alinea", "Forum SOHO by MOKA" is
+     * "Forum". Never a unit number. The same short names the earlier guests were loaded with,
+     * so the list, the download and Brevo all say the same thing.
+     */
+    public static function building(string $name): string
+    {
+        $n = trim((string) preg_replace('/\s+by\s+MOKA$/i', '', trim($name)));
+
+        return ['Forum SOHO' => 'Forum'][$n] ?? $n;
+    }
+
+    /**
      * One row per email address. A guest who ticked the offers box on the refund form (their
      * latest request), then anyone who signed up on the website, then the guests brought in from
      * the old Google refund form (table newsletter_guests), each only if not already there. A
@@ -36,7 +48,7 @@ class NewsletterGuests
                 'name'     => (string) $r->name,
                 'email'    => $email,
                 'phone'    => (string) $r->phone,
-                'building' => (string) $r->property,
+                'building' => self::building((string) $r->property),
                 'last_out' => $r->check_out ? $r->check_out->format('Y-m-d') : '',
                 'source'   => 'Refund form',
                 'joined'   => $rows[$email]['joined'] ?? $r->created_at->format('Y-m-d'),
@@ -60,7 +72,7 @@ class NewsletterGuests
                 if (isset($rows[$email])) {
                     continue;
                 }
-                $rows[$email] = ['name' => (string) $g->name, 'email' => $email, 'phone' => (string) $g->phone, 'building' => (string) $g->building,
+                $rows[$email] = ['name' => (string) $g->name, 'email' => $email, 'phone' => (string) $g->phone, 'building' => self::building((string) $g->building),
                     'last_out' => (string) $g->last_check_out, 'source' => (string) $g->source, 'joined' => substr((string) $g->created_at, 0, 10)];
             }
         }
