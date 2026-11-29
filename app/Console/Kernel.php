@@ -63,6 +63,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('reports:run')->everyMinute()->withoutOverlapping(30)->runInBackground();
         // Tell Bing (and the answer engines on its index) about pages published or updated today.
         $schedule->command('seo:indexnow')->dailyAt('00:15');
+        // Guest newsletter list to Brevo. Does nothing unless BREVO_SYNC is 'show' or 'on' in .env.
+        $schedule->command('brevo:sync-guests')->dailyAt('03:30')->withoutOverlapping();
         // Deposit refund portal: the day's guest link, issued when the front desk starts sending check-out messages.
         $schedule->command('refunds:issue-link')->dailyAt('09:00');
 

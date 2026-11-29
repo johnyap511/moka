@@ -39,6 +39,11 @@
         <p class="nl-sub" style="margin-top:-6px">By last stay, for sending in stages: {!! $stayParts !!}. The file has a "Last stay" column, so each group can be sent on its own.</p>
         @endif
         <a class="btn btn-primary btn-sm" href="/admin/sales/lists/guests">Download guests (Excel)</a>
+        @php $bl = $brevo['last'] ?? []; @endphp
+        <p class="nl-sub" style="margin:10px 0 0">Link to Brevo: <strong>{{ ['off' => 'off', 'show' => 'show only (passes nobody)', 'on' => 'on'][$brevo['mode']] }}</strong>.
+            @if($brevo['mode'] === 'off') New guests are loaded into Brevo by hand from the download.
+            @else Each night at 3:30 am, new and changed guests on this list are passed to the Brevo list. No email is sent by the link. @endif
+            @if($brevo['when'])<br>Last run {{ $brevo['when']->format('j M Y, g:i a') }}: {{ $bl['result'] ?? '' }}{{ !empty($bl['new']) || !empty($bl['changed']) ? ' New ' . ($bl['new'] ?? 0) . ', changed ' . ($bl['changed'] ?? 0) . '.' : '' }}{{ !empty($bl['failed']) ? ' Failed ' . $bl['failed'] . '.' : '' }}@endif</p>
     </div>
 </div>
 

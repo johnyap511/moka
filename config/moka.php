@@ -69,6 +69,17 @@ return [
     // Who is emailed when an owner sends the estimate form on the website (Sam, 15 Nov 2026).
     'owner_enquiry_to' => ['hello@homemoka.com', 'louiss@homemoka.com'],
 
+    // Homemoka to Brevo link for the guest newsletter list (Sam, 29 Nov 2026).
+    // sync: 'off' does nothing; 'show' works out who would be passed and passes nobody; 'on' passes new
+    // and changed guests each night. The key is typed into the server's .env by Sam only, never in code.
+    // ceiling: if one night wants to pass more guests than this, the job stops and passes nobody.
+    'brevo' => [
+        'key'     => env('BREVO_API_KEY'),
+        'sync'    => env('BREVO_SYNC', 'off'),
+        'list_id' => (int) env('BREVO_GUEST_LIST_ID', 5),
+        'ceiling' => (int) env('BREVO_SYNC_CEILING', 200),
+    ],
+
     'turnstile_site'   => env('MOKA_TURNSTILE_SITE'),
     'turnstile_secret' => env('MOKA_TURNSTILE_SECRET'),
 ];
