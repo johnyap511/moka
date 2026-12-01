@@ -19,12 +19,20 @@ class HomeController extends Controller
         $authId      = Auth::user()->id;
         $allListings = Listing::withArchived()->where('user_id', $authId)->where('status', 1)->get();
 
-        // Selected listing
-        $id      = $request->listing_id ?? ($allListings->first()->id ?? null);
-        $listing = $id ? Listing::find($id) : null;
-        if ($listing && $listing->user_id != $authId) {
+        // Selected listing: only ever one of the owner's own units, whatever number the
+        // address carries (1 Dec 2026). The ownership check used to run only when the unit
+        // was found, and a plain lookup does not find an archived unit, so another owner's
+        // archived unit (or a number with no unit) went through and its figures were shown.
+        $asked = $request->input('listing_id');
+        if ($asked !== null && !(is_scalar($asked) && ctype_digit((string) $asked))) {
             return back()->with('error', 'Access denied.');
         }
+        $id = $asked !== null ? (int) $asked : ($allListings->first()->id ?? null);
+        if ($id && !Listing::withArchived()->where('user_id', $authId)->whereKey($id)->exists()) {
+            return back()->with('error', 'Access denied.');
+        }
+        // Looked up as before, so an owner's own archived unit shows the same figures it did.
+        $listing = $id ? Listing::find($id) : null;
 
         return view('owner.home.index', self::metrics($listing, $id, $request->date) + [
             'allListings' => $allListings, 'layout' => 'owner.layout', 'formAction' => '/owner/dashboard',
