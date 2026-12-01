@@ -28,9 +28,20 @@ class CalendarController extends Controller
         $authId      = Auth::user()->id;
         $allListings = Listing::withArchived()->where('user_id', $authId)->where('status', 1)->get();
 
-        // Selected listing
-        $selectedId = $request->listing_id ?? ($allListings->first()->id ?? null);
+        // Selected listing: only ever one of the owner's own units, whatever number the
+        // address carries (1 Dec 2026). The unit name was already checked this way but the
+        // bookings were not, so another owner's unit number showed that unit's guests,
+        // rates and fees. Refused the same way the owner reports are.
+        $asked      = $request->input('listing_id');
+        $selectedId = (is_scalar($asked) && (string) $asked !== '') ? $asked : ($allListings->first()->id ?? null);
+        if ($asked !== null && !is_scalar($asked)) {
+            abort(403, 'You do not have access to this listing.');
+        }
         $listing    = $selectedId ? Listing::withArchived()->where('user_id', $authId)->find($selectedId) : null;
+        if ($selectedId && !$listing) {
+            abort(403, 'You do not have access to this listing.');
+        }
+        $selectedId = $listing->id ?? null;
 
         // Selected month for initial calendar date
         $selDate    = $request->date
@@ -38,8 +49,8 @@ class CalendarController extends Controller
             : \Carbon\Carbon::now()->startOfMonth();
         $initialDate = $selDate->toDateString();
 
-        $books  = $selectedId
-            ? Booking::where('listing_id', $selectedId)->where('status', '>', 1)->get()
+        $books  = $listing
+            ? Booking::where('listing_id', $listing->id)->where('status', '>', 1)->get()
             : collect();
 
         $events = [];
