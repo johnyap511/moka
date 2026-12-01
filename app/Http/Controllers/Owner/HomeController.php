@@ -203,24 +203,35 @@ class HomeController extends Controller
         return view('owner.home.profile', compact('user_detail'));
     }
 
-    public function update(Request $request, $id)
+    /**
+     * An owner changes their own password, and nobody else's (1 Dec 2026).
+     *
+     * The account is always the signed-in one. The address used to carry an
+     * account number and the code trusted it, so any owner could set anyone's
+     * password, an admin's included; a number in the address is now ignored.
+     * The current password is asked for, so an unlocked screen is not enough.
+     */
+    public function update(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'password'   => 'nullable|string|max:100',
-            'c_password' => 'nullable|string|max:100',
-        ]);
-        if ($validator->fails()) {
-            return back()->withErrors($validator)->withInput();
+        $user    = Auth::user();
+        $current = (string) $request->input('current_password');
+        $new     = (string) $request->input('password');
+
+        if ($current === '' || !Hash::check($current, (string) $user->password)) {
+            return back()->with('error', 'Your current password is not right. Please try again.');
         }
-        $user = User::find($id);
-        $data = [];
-        if (!empty($request->password)) {
-            $data['password'] = Hash::make($request->password);
+        if (mb_strlen($new) < 8 || mb_strlen($new) > 100) {
+            return back()->with('error', 'The new password needs at least 8 characters.');
         }
-        if ($request->password == $request->c_password) {
-            $user->update($data);
-            return back()->with('success', 'Password changed successfully!');
+        if ($new !== (string) $request->input('c_password')) {
+            return back()->with('error', 'Both password & confirm password must be same!');
         }
-        return back()->with('error', 'Both password & confirm password must be same!');
+        if ($new === $current) {
+            return back()->with('error', 'The new password is the same as the current one. Please choose a different one.');
+        }
+
+        $user->forceFill(['password' => Hash::make($new)])->save();
+
+        return back()->with('success', 'Password changed successfully!');
     }
 }

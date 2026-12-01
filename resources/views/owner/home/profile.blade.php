@@ -23,18 +23,23 @@
             <div class="text-secondary">{{ $user_detail->email ?? '' }}</div>
         </div>
 
-        <form method="POST" action="/owner/update/change_password/{{ $user_detail->id ?? '' }}">
+        <form method="POST" action="/owner/update/change_password">
             @csrf
             @method('PUT')
 
             <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <input type="password" name="current_password" class="form-input" placeholder="Enter your current password" autocomplete="current-password" required>
+            </div>
+
+            <div class="form-group">
                 <label class="form-label">New Password</label>
-                <input type="password" name="password" class="form-input" placeholder="Enter new password" autocomplete="new-password">
+                <input type="password" name="password" class="form-input" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" maxlength="100" required>
             </div>
 
             <div class="form-group">
                 <label class="form-label">Confirm Password</label>
-                <input type="password" name="c_password" class="form-input" placeholder="Confirm new password" autocomplete="new-password">
+                <input type="password" name="c_password" class="form-input" placeholder="Type the new password again" autocomplete="new-password" minlength="8" maxlength="100" required>
             </div>
 
             <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">

@@ -5,7 +5,9 @@
 // Dashboard Page
 Route::get('/dashboard', 'Owner\HomeController@index');
 Route::get('/change_password', 'Owner\HomeController@change_password');
-Route::put('/update/change_password/{id}', 'Owner\HomeController@update');
+// Always the signed-in owner's own password. {id?} is only so a form left open from
+// before 1 Dec 2026 still posts; the number is ignored. Five tries a minute.
+Route::put('/update/change_password/{id?}', 'Owner\HomeController@update')->middleware('throttle:5,1');
 
 // Listing
 Route::resource('/listing', 'Owner\ListingController')->names('owner.listing');
