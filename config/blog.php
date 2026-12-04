@@ -28,6 +28,48 @@ return [
     'posts' => [
 
         [
+            'slug'        => 'malaysia-q3-2026-property-market-owner-guide',
+            'view'        => 'malaysia-q3-2026-property-market-owner-guide',
+            'title'       => 'Q3 2026 Property Data: What It Means for Owners | MOKA',
+            'heading'     => 'Malaysia\'s Q3 2026 property numbers: what they mean if you\'re not selling',
+            'description' => "NAPIC's Q3 2026 report: 0.7% growth led by affordable homes, as Bank Negara holds rates at 2.75%. What it means if you're holding a unit, not selling.",
+            'published'   => '2026-11-30',
+            'updated'     => '2026-11-30',
+            'image'       => 'new-theme23/images/projects/the-valley/8.jpg',
+            'figures'     => [
+                ['new-theme23/images/blog/calendar-screen.jpg', "Q3's numbers move the headline index, not necessarily your unit's value"],
+                ['new-theme23/images/projects/curvo/1.jpg', 'A MOKA-managed unit at Curvo'],
+            ],
+            'topic'       => 'Hosting',
+            'read_time'   => 6,
+            'cta_heading' => 'Not sure what your unit is actually worth holding onto?',
+            'cta_body'    => 'Tell us the building and unit type and we will give you occupancy and rate data instead of a national index.',
+            'cta_label'   => 'Get a free estimate',
+            'cta_url'     => '/get/estimate',
+        ],
+
+        [
+            'slug'        => 'short-stay-news-malaysia-sea-30-november-2026',
+            'view'        => 'short-stay-news-malaysia-sea-30-november-2026',
+            'title'       => 'Short-Stay News Malaysia & SEA: 30 Nov 2026 | MOKA',
+            'heading'     => 'Short-stay news, Malaysia and Southeast Asia: week of 30 November 2026',
+            'description' => "Bank Negara holds its rate at 2.75%, Penang widens its heritage-zone stay rules, Q3 property data confirms the overhang, Melaka targets 19 million visitors.",
+            'published'   => '2026-11-30',
+            'updated'     => '2026-11-30',
+            'image'       => 'new-theme23/images/blog/kk-beach-sunset.jpg',
+            'figures'     => [
+                ['new-theme23/images/blog/nasi-lemak.jpg', "Shopping and food draw more than a third of Melaka's domestic visitors"],
+                ['new-theme23/images/projects/skyawani-4/8.jpg', 'A MOKA-managed unit at Sky Awani 4'],
+            ],
+            'topic'       => 'News',
+            'read_time'   => 5,
+            'cta_heading' => 'Want this read for your building?',
+            'cta_body'    => 'Tell us where your unit is and we will say which of these stories applies and what to do about it.',
+            'cta_label'   => 'Get a free estimate',
+            'cta_url'     => '/get/estimate',
+        ],
+
+        [
             'slug'        => 'penang-short-stay-fee-changes-2027',
             'view'        => 'penang-short-stay-fee-changes-2027',
             'title'       => 'Penang\'s 2027 Short-Stay Fee Changes Explained | MOKA',
