@@ -344,6 +344,8 @@ input[type="month"]::selection,input[type="date"]::selection{background:transpar
     <a href="/admin/ezee/room-mapping" class="sidebar-link {{ request()->is('admin/ezee/room-mapping*') ? 'active' : '' }}">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         Room Mapping
+        @php($roomsToMapCount = \App\Support\EzeeRoomRenames::needMappingCount())
+        @if($roomsToMapCount > 0)<span class="badge badge-red" style="margin-left:auto">{{ $roomsToMapCount }}</span>@endif
     </a>
     <a href="/admin/ezee/group" class="sidebar-link {{ request()->is('admin/ezee/group*') ? 'active' : '' }}">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>

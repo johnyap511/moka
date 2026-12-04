@@ -29,6 +29,8 @@
     </div>
 </div>
 
+@include('admin.partials.rooms_need_mapping')
+
 @if(admin_can('refunds.link'))
 @php $rfLink = \App\Support\Refunds::link(Auth::id()); $rfMsg = \App\Support\Refunds::template($rfLink); @endphp
 <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px">

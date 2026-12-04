@@ -85,6 +85,39 @@ class EzeeUnitMap
         return $this->byNameOnly->get($unit);
     }
 
+    /**
+     * The listing a room of a given property resolves to, by the same rules as
+     * resolve(): the property's own mapping first, never a name that EZEE says
+     * belongs to another property, then a name that means one thing only.
+     * Used to tell whether a room in EZEE's inventory still needs mapping.
+     */
+    public function listingForRoom(?string $hotelCode, string $roomName): ?Listing
+    {
+        $this->load();
+
+        $unit = self::key($roomName);
+
+        if ($unit === '') {
+            return null;
+        }
+
+        if ($hotelCode !== null && $hotelCode !== '') {
+            $match = $this->byProperty->get($hotelCode . '|' . $unit);
+
+            if ($match) {
+                return $match;
+            }
+
+            $owners = $this->unitOwners->get($unit);
+
+            if ($owners && !$owners->contains($hotelCode)) {
+                return null;
+            }
+        }
+
+        return $this->byNameOnly->get($unit);
+    }
+
     /** The property a booking belongs to, read from its TransactionId prefix. */
     public function hotelCodeFor(EzeeBooking $booking): ?string
     {

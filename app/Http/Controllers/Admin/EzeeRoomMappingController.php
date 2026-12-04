@@ -165,6 +165,8 @@ class EzeeRoomMappingController extends Controller
             $done++;
         }
 
+        \App\Support\EzeeRoomRenames::forgetCount();
+
         return response()->json([
             'ok'      => true,
             'count'   => $done,
@@ -200,6 +202,10 @@ class EzeeRoomMappingController extends Controller
             );
             $saved++;
         }
+
+        // The "rooms need mapping" count on the admin pages is kept for a few
+        // minutes; drop it so it reflects what was just saved.
+        \App\Support\EzeeRoomRenames::forgetCount();
 
         $message = 'Saved ' . $saved . ' ' . ($saved === 1 ? 'mapping' : 'mappings') . '.';
 

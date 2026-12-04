@@ -52,6 +52,8 @@ select.msel.is-suggested { border-color:#3b82f6; background:#eff6ff; }
 <div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
 @endif
 
+@include('admin.partials.rooms_need_mapping', ['names' => true])
+
 {{-- Stats --}}
 @php
 $totalRooms    = count($rooms);

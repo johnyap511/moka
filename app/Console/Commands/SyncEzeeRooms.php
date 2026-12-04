@@ -5,8 +5,10 @@ namespace App\Console\Commands;
 use App\EzeeGroup;
 use App\EzeeRoom;
 use App\Support\EzeeRoomFeed;
+use App\Support\EzeeRoomRenames;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Refresh ezee_rooms from EZEE, so every unit can be mapped whether or not it
@@ -80,6 +82,45 @@ class SyncEzeeRooms extends Command
             $this->comment('Nothing was written. Re-run without --dry-run to apply.');
         }
 
+        $this->followRenames($dryRun);
+
         return 0;
+    }
+
+    /**
+     * A room renamed in EZEE keeps its unit id, so its mapping follows it to the
+     * new name; a room nobody has mapped is reported. Kept apart from the sync
+     * and never allowed to fail it: the room list above is already saved.
+     */
+    private function followRenames(bool $dryRun): void
+    {
+        try {
+            $result = EzeeRoomRenames::carryOver($dryRun);
+
+            foreach ($result['carried'] as $row) {
+                $line = "{$row['hotel']}: '{$row['old']}' is now '{$row['new']}'"
+                    . ($row['archived'] ? ' (kept archived)' : " (unit #{$row['listing_id']})");
+                $this->info(($dryRun ? '  would follow rename ' : '  followed rename ') . $line);
+
+                if (!$dryRun) {
+                    Log::info('ezee:sync-rooms followed a rename ' . $line);
+                }
+            }
+
+            foreach ($result['skipped'] as $reason) {
+                $this->warn('  rename not followed, needs a person: ' . $reason);
+                Log::warning('ezee:sync-rooms rename not followed: ' . $reason);
+            }
+
+            $need = EzeeRoomRenames::needMapping();
+
+            if ($need->isNotEmpty()) {
+                $this->warn($need->count() . ' room(s) need mapping: '
+                    . $need->map(fn ($room) => $room->hotel_code . ' ' . $room->room_name)->implode(', '));
+            }
+        } catch (\Throwable $e) {
+            $this->error('Could not follow renames: ' . $e->getMessage());
+            Log::error('ezee:sync-rooms could not follow renames: ' . $e->getMessage());
+        }
     }
 }
