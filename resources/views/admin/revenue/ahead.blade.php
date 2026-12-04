@@ -10,6 +10,7 @@
 .ah-tools{display:flex;gap:8px;flex-wrap:wrap}.ah-tools select,.ah-tools input{padding:8px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px;background:#fff;max-width:100%}
 .ah-m{display:flex;align-items:center;gap:8px;white-space:nowrap}.ah-m .rd-meter{margin:0;width:70px}.ah-m span{font-weight:600;font-variant-numeric:tabular-nums;min-width:36px}
 @media (max-width:900px){.ah-tools,.ah-tools select,.ah-tools input{width:100%}}
+.pk-up{color:var(--green)}.pk-down{color:var(--red)}.pk-flat{color:var(--mute)}.pk-total td{background:#fafafa}
 </style>
 @endpush
 
@@ -41,6 +42,57 @@
 @if($k['sameDay'] !== null)
 <div class="rd-insight"><b>{{ $k['sameDay'] }}% of short stays are booked on the day or the day before; {{ $k['early'] }}% a week or more ahead.</b> A unit with short-stay bookings beyond 30 days is the exception, and worth a look: its rate may be too low for those dates.</div>
 @endif
+
+{{-- Pickup (4 Dec 2026): from the nightly snapshots of what is on the books. --}}
+@isset($pickup)
+@php
+    $pk = $pickup;
+    $moved = function ($x, $has) {   // nights and room revenue gained or lost since an earlier snapshot
+        if (!$has || $x === null) { return '<span class="rd-mute">–</span>'; }
+        $n = $x['sn']; $cls = $n > 0 ? 'up' : ($n < 0 ? 'down' : 'flat');
+        $out = '<span class="rd-num pk-' . $cls . '">' . ($n > 0 ? '+' : ($n < 0 ? '−' : '')) . abs($n) . ' night' . (abs($n) === 1 ? '' : 's') . '</span>'
+            . '<div class="rd-sub">' . ($x['sr'] < 0 ? '−' : ($x['sr'] > 0 ? '+' : '')) . 'RM ' . number_format(abs($x['sr']), 0) . '</div>';
+        if ($x['ln'] !== 0) { $out .= '<div class="rd-sub">long stays ' . ($x['ln'] > 0 ? '+' : '−') . abs($x['ln']) . '</div>'; }
+        return $out;
+    };
+@endphp
+<div class="rd-card">
+    <h2>Pickup</h2>
+    @if($pk['state'] === 'none')
+    <p class="sub">What is on the books is written down every night at 11:40 pm. @if($pk['last'])The run of {{ \Carbon\Carbon::parse($pk['last']->snapshot_date)->format('j M') }} saved nothing: ask for the log to be checked.@else The first snapshot is taken tonight; pickup shows here from the second night.@endif</p>
+    @else
+    <p class="sub">Short stays on the books for the 30 nights from {{ $pk['asOf']->format('j M') }} to {{ $pk['to']->format('j M') }}, as saved on the night of {{ $pk['asOf']->format('l j M') }}, and how that moved since the night before and since seven nights before. A minus is nights lost to cancellations or shortened stays.</p>
+    @if($pk['stale'])
+    <div class="rd-insight" style="margin:0 16px 12px;background:#fffbeb;border-color:#fde68a;color:#92400e"><b>The nightly snapshot has not run since {{ $pk['asOf']->format('j M') }}.</b> The figures below are from that night. Ask for the scheduled job to be checked.</div>
+    @elseif($pk['trouble'])
+    <div class="rd-insight" style="margin:0 16px 12px;background:#fffbeb;border-color:#fde68a;color:#92400e"><b>The last snapshot skipped {{ (int) $pk['trouble']->failed }} item{{ (int) $pk['trouble']->failed === 1 ? '' : 's' }}.</b> The rest was saved. The run's note says which.</div>
+    @endif
+    <div class="rd-wrap">
+        <table class="rd-table cards" style="min-width:0">
+            <thead><tr><th>Building</th><th>On the books, next 30 nights</th><th>Since the night before</th><th>Since 7 nights before</th></tr></thead>
+            <tbody>
+            @foreach($pk['rows'] as $r)
+            <tr>
+                <td class="wide"><span class="rd-b">{{ $r['building'] }}</span><div class="rd-sub">{{ $r['units'] }} unit{{ $r['units'] === 1 ? '' : 's' }} trading</div></td>
+                <td data-l="On the books, next 30 nights"><span class="rd-num">{{ number_format($r['now']['sn']) }} nights</span><div class="rd-sub">RM {{ number_format($r['now']['sr'], 0) }}@if($r['now']['ln']) · long stays {{ number_format($r['now']['ln']) }} nights @endif</div></td>
+                <td data-l="Since the night before">{!! $moved($r['d1'], $pk['has1']) !!}</td>
+                <td data-l="Since 7 nights before">{!! $moved($r['d7'], $pk['has7']) !!}</td>
+            </tr>
+            @endforeach
+            <tr class="pk-total">
+                <td class="wide"><span class="rd-b">All buildings</span><div class="rd-sub">{{ $pk['total']['units'] }} units trading</div></td>
+                <td data-l="On the books, next 30 nights"><span class="rd-num">{{ number_format($pk['total']['now']['sn']) }} nights</span><div class="rd-sub">RM {{ number_format($pk['total']['now']['sr'], 0) }}@if($pk['total']['now']['ln']) · long stays {{ number_format($pk['total']['now']['ln']) }} nights @endif</div></td>
+                <td data-l="Since the night before">{!! $moved($pk['total']['d1'], $pk['has1']) !!}</td>
+                <td data-l="Since 7 nights before">{!! $moved($pk['total']['d7'], $pk['has7']) !!}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="sub" style="padding-top:10px">Last snapshot: {{ \Carbon\Carbon::parse($pk['run']->finished_at ?: $pk['run']->started_at)->format('D j M, g:i a') }} · {{ number_format($pk['run']->rows) }} rows · {{ $pk['nights'] }} night{{ $pk['nights'] === 1 ? '' : 's' }} saved so far.
+        @if(!$pk['has1']) Pickup shows from the second night. @elseif(!$pk['has7']) The seven-night column fills in once eight nights are saved. @endif</p>
+    @endif
+</div>
+@endisset
 
 <div class="rd-card">
     <h2>By building</h2>
@@ -107,6 +159,7 @@
             <li><strong>Next 30, 60 and 90 nights:</strong> nights already booked out of the nights in that period, starting tonight. A grey bar is a unit on a long stay.</li>
             <li><strong>Long stay:</strong> one stay of {{ R::LONG_STAY }} nights or more. A monthly rental keyed month by month in eZee shows as booked only up to the last month keyed.</li>
             <li><strong>Guests book:</strong> the typical number of days between a short stay being booked and its check-in, from short stays that checked in since {{ $d['since']->format('j F') }}. Booking times are reliable from late September 2026, when reservations began arriving from eZee every hour.</li>
+            <li><strong>Pickup:</strong> every night at 11:40 pm the system writes down what is on the books for each night ahead. Pickup is the difference between two of those nights: bookings that came in, less nights cancelled or shortened. Room revenue is nights × nightly rate, before SST, cleaning left out. Long stays are shown apart: a monthly rental keyed in for one more month is not 30 nights of new demand.</li>
             <li><strong>Short stays booked far ahead:</strong> units with a short stay ending more than 30 days from now. Check whether those dates were sold too cheaply.</li>
         </ul>
     </details>

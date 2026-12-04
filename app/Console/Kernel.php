@@ -70,6 +70,12 @@ class Kernel extends ConsoleKernel
         // Loyalty cards: count the stamps from the stays, after the morning eZee jobs. Does nothing while the card is switched off.
         $schedule->command('loyalty:count')->dailyAt('07:10')->withoutOverlapping();
 
+        // On the books (4 Dec 2026): write down tonight's picture by stay date, building and room type, so
+        // pickup and forecast accuracy can be measured later. After the 23:00 eZee sync; reads bookings only.
+        $schedule->command('books:snapshot')->dailyAt('23:40')->withoutOverlapping();
+        // New units (4 Dec 2026): open a record for each new listing and count first booking and weeks to 60%.
+        $schedule->command('units:launch-count')->dailyAt('07:20')->withoutOverlapping();
+
         // EZEE never reports a cancellation; a cancelled reservation just stops
         // appearing. Without this sweep they accumulate silently, occupying
         // units and blocking real bookings.

@@ -288,8 +288,11 @@ input[type="month"]::selection,input[type="date"]::selection{background:transpar
     @endif
 
     {{-- Sales (Sam, 27 Nov 2026): owner enquiries from the website, checked daily; to grow into the sales team's CRM. --}}
-    @if(admin_can('settings.view'))
+    {{-- New units (4 Dec 2026) is also open to Business Development, who see nothing else here. --}}
+    @if(admin_can('settings.view') || admin_can('reports.buildings'))
     <div class="sidebar-section">Sales</div>
+    @endif
+    @if(admin_can('settings.view'))
     <a href="/admin/setting/estimate" class="sidebar-link {{ request()->is('admin/setting/estimate*') ? 'active' : '' }}">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         Estimates
@@ -301,6 +304,12 @@ input[type="month"]::selection,input[type="date"]::selection{background:transpar
     <a href="/admin/sales/lists" class="sidebar-link {{ request()->is('admin/sales/lists*') ? 'active' : '' }}">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 100-6M5 13a3 3 0 110-6"/></svg>
         Newsletter lists
+    </a>
+    @endif
+    @if(admin_can('settings.view') || admin_can('reports.buildings'))
+    <a href="/admin/sales/new-units" class="sidebar-link {{ request()->is('admin/sales/new-units*') ? 'active' : '' }}">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        New units
     </a>
     @endif
 

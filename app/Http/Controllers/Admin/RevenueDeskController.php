@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\BooksSnapshot;
 use App\Support\RevenueDesk;
 
 /**
@@ -38,7 +39,8 @@ class RevenueDeskController extends Controller
 
         $c = RevenueDesk::cached('ahead');
 
-        return view('admin.revenue.ahead', ['d' => $c['data'], 'at' => $c['at'], 'canUnitReport' => admin_can('reports.units')]);
+        // Pickup comes from the nightly snapshots (4 Dec 2026); null when the tables are not there yet.
+        return view('admin.revenue.ahead', ['d' => $c['data'], 'at' => $c['at'], 'canUnitReport' => admin_can('reports.units'), 'pickup' => BooksSnapshot::pickup()]);
     }
 
     public function buildings()

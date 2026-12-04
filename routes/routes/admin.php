@@ -152,6 +152,12 @@ Route::delete('/sales/messages/{id}', 'Admin\ContactMessageController@destroy')-
 Route::get('/sales/lists', 'Admin\NewsletterListController@index');
 Route::get('/sales/lists/owners', 'Admin\NewsletterListController@ownersExport');
 Route::get('/sales/lists/guests', 'Admin\NewsletterListController@guestsExport');
+// Sales > New units: the signed-to-live record of each new unit (Sam, 4 Dec 2026)
+Route::get('/sales/new-units', 'Admin\NewUnitsController@index');
+Route::post('/sales/new-units', 'Admin\NewUnitsController@store');
+Route::post('/sales/new-units/{id}', 'Admin\NewUnitsController@update')->where('id', '[0-9]+');
+Route::post('/sales/new-units/{id}/recount', 'Admin\NewUnitsController@recount')->where('id', '[0-9]+');
+Route::post('/sales/new-units/{id}/dismiss', 'Admin\NewUnitsController@dismiss')->where('id', '[0-9]+');
 Route::get('/careers', 'Admin\JobApplicationController@index');
 Route::get('/careers/{id}/cv', 'Admin\JobApplicationController@cv')->where('id', '[0-9]+');
 Route::get('/setting/logs', 'Admin\SettingController@logs');
