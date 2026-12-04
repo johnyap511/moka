@@ -281,6 +281,18 @@ Route::post('/tenancy-statements/{statement}/void', 'Admin\TenancyStatementContr
 
 // PMS check: eZee vs Homemoka differences, daily and month-end gate for owner reports (15 Oct 2026)
 Route::get('/pms-check', 'Admin\PmsDifferenceController@index')->name('admin.pms.index');
+// Rental tracker, stage 1: long-term tenancies and their month-by-month rent payments (4 Dec 2026)
+Route::get('/rental-tracker', 'Admin\RentalTrackerController@index')->name('admin.rentals.index');
+Route::get('/rental-tracker/new', 'Admin\RentalTrackerController@create')->name('admin.rentals.create');
+Route::post('/rental-tracker', 'Admin\RentalTrackerController@store')->name('admin.rentals.store');
+Route::post('/rental-tracker/payments/{payment}/void', 'Admin\RentalTrackerController@voidPayment')->whereNumber('payment')->name('admin.rentals.payments.void');
+Route::get('/rental-tracker/{tenancy}', 'Admin\RentalTrackerController@show')->whereNumber('tenancy')->name('admin.rentals.show');
+Route::get('/rental-tracker/{tenancy}/edit', 'Admin\RentalTrackerController@edit')->whereNumber('tenancy')->name('admin.rentals.edit');
+Route::post('/rental-tracker/{tenancy}', 'Admin\RentalTrackerController@update')->whereNumber('tenancy')->name('admin.rentals.update');
+Route::post('/rental-tracker/{tenancy}/pay', 'Admin\RentalTrackerController@pay')->whereNumber('tenancy')->name('admin.rentals.pay');
+Route::post('/rental-tracker/{tenancy}/close', 'Admin\RentalTrackerController@close')->whereNumber('tenancy')->name('admin.rentals.close');
+Route::post('/rental-tracker/{tenancy}/reopen', 'Admin\RentalTrackerController@reopen')->whereNumber('tenancy')->name('admin.rentals.reopen');
+
 Route::post('/pms-check/run', 'Admin\PmsDifferenceController@run')->name('admin.pms.run');
 Route::get('/pms-check/sheet', 'Admin\PmsDifferenceController@sheet')->name('admin.pms.sheet');
 Route::get('/pms-check/sheet/export', 'Admin\PmsDifferenceController@sheetExport')->name('admin.pms.sheet.export');

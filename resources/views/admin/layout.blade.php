@@ -370,13 +370,19 @@ input[type="month"]::selection,input[type="date"]::selection{background:transpar
     </a>
     @endif
 
-    @if(admin_can('finance.view') || admin_can('ezee.view') || admin_can('sales.view') || admin_can('sales.own') || admin_can('reports.generate') || admin_can('tenancy.view'))
+    @if(admin_can('finance.view') || admin_can('ezee.view') || admin_can('sales.view') || admin_can('sales.own') || admin_can('reports.generate') || admin_can('tenancy.view') || admin_can('rentals.view'))
     <div class="sidebar-section">Finance</div>
     @endif
     @if(admin_can('tenancy.view'))
     <a href="/admin/tenancy-statements" class="sidebar-link {{ request()->is('admin/tenancy-statements*') ? 'active' : '' }}">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m-6 4h6m-6 4h4M5 3h14a1 1 0 011 1v16l-3-2-3 2-3-2-3 2-3-2V4a1 1 0 011-1z"/></svg>
         Tenancy statements
+    </a>
+    @endif
+    @if(admin_can('rentals.view'))
+    <a href="/admin/rental-tracker" class="sidebar-link {{ request()->is('admin/rental-tracker*') ? 'active' : '' }}">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm4 10l2 2 4-4"/></svg>
+        Rental tracker
     </a>
     @endif
     @if(admin_can('finance.view'))
