@@ -54,7 +54,12 @@ class NewsletterGuests
                 'joined'   => $rows[$email]['joined'] ?? $r->created_at->format('Y-m-d'),
             ];
         }
-        foreach (DB::table('subscribe')->where('created_at', '>=', self::WEBSITE_SIGNUPS_FROM)->orderBy('id')->get(['email', 'created_at']) as $s) {
+        // Sign-ups marked spam (the bot run of 2 to 4 Dec 2026, and anything the flood guard holds) never join the list.
+        $signups = DB::table('subscribe')->where('created_at', '>=', self::WEBSITE_SIGNUPS_FROM)->orderBy('id');
+        if (Schema::hasColumn('subscribe', 'spam')) {
+            $signups->where('spam', 0);
+        }
+        foreach ($signups->get(['email', 'created_at']) as $s) {
             $email = strtolower(trim((string) $s->email));
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) || isset($rows[$email])) {
                 continue;

@@ -15,6 +15,8 @@
 
         <form method="POST" action="/register">
             @csrf
+            <input type="hidden" name="ft" value="{{ \App\Support\FormGuard::token() }}">
+            <input type="text" name="website_url" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div style="margin-bottom:20px;">
                 <label style="display:block;font-weight:600;color:#374151;margin-bottom:6px;font-size:.9rem;">Full name</label>
                 <input type="text" name="name" value="{{ old('name') }}" required
@@ -39,6 +41,7 @@
                        style="width:100%;padding:12px 16px;border:1.5px solid #d1d5db;border-radius:10px;font-size:1rem;outline:none;box-sizing:border-box;"
                        placeholder="••••••••">
             </div>
+            @include('partials.turnstile')
             <button type="submit"
                     style="width:100%;padding:14px;background:#003d3c;color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;">
                 Create Account

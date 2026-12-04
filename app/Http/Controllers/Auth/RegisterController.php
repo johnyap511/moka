@@ -22,11 +22,24 @@ class RegisterController extends Controller
 
     public function register(Request $request)
     {
+        // 2 to 4 Dec 2026: a bot created 108 accounts named "Test" here; the form had no guard at all.
+        // Hidden field filled, no page token, or sent under three seconds after the page loaded: a bot.
+        if (\App\Support\FormGuard::quickBot($request)) {
+            return back()->withErrors(['email' => 'Please try again.'])->onlyInput('name', 'email');
+        }
+        if (! \App\Support\Turnstile::passes($request)) {
+            return back()->withErrors(['email' => \App\Support\Turnstile::MESSAGE])->onlyInput('name', 'email');
+        }
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users',
             'password' => 'required|string|min:8|confirmed',
         ]);
+
+        // A person opens one account. Three from one address, five from one network or fifteen in an hour is a run.
+        if (\App\Support\FormGuard::flood($request, 'register', 3, 5, 15) !== null) {
+            return back()->withErrors(['email' => 'We could not create the account just now. Please try again later, or WhatsApp us on +603 6789 2288.'])->onlyInput('name', 'email');
+        }
 
         $user = User::create([
             'name'     => $request->name,

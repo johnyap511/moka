@@ -176,7 +176,7 @@ class WebController extends Controller
     {
         if ($request->filled('website_url')) { return back(); } // honeypot: real visitors never see this field
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
+            'email' => 'required|email|max:150',
         ]);
 
         if ($validator->fails()) {
@@ -193,8 +193,20 @@ class WebController extends Controller
         if (!empty($exist)) {
             return back()->with("error", "You are subscribed before!");
         }
+        // A run of sign-ups (4 Dec 2026: 115 strangers' addresses from one network) is kept for the record,
+        // marked spam, left out of the newsletter list and never emailed to the office.
+        $why = \App\Support\FormGuard::flood($request, 'subscribe', 2, 3, 6);
         $now = Carbon::now();
-        DB::table('subscribe')->insert(['email' => $request->email, 'created_at' => $now, 'updated_at' => $now]);
+        $row = ['email' => $request->email, 'created_at' => $now, 'updated_at' => $now];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('subscribe', 'spam')) {
+            $row += ['ip' => mb_substr((string) $request->ip(), 0, 45), 'spam' => $why !== null, 'spam_reason' => $why ? mb_substr($why, 0, 120) : null];
+        } elseif ($why !== null) {
+            return back()->with("success", "Subscribed successfully!");
+        }
+        DB::table('subscribe')->insert($row);
+        if ($why !== null) {
+            return back()->with("success", "Subscribed successfully!");
+        }
         // Tell the office; the subscriber is saved either way.
         try {
             $total = DB::table('subscribe')->count();
@@ -578,6 +590,11 @@ class WebController extends Controller
             })->exists();
         if ($recent) {
             return back()->with('success', 'Thank you! We already have your request and will contact you shortly.');
+        }
+        // More than three requests from one address, or five from one network, in a day is a run (4 Dec 2026):
+        // thanked like anyone else, not stored and not emailed.
+        if (\App\Support\FormGuard::flood($request, 'estimate', 3, 5) !== null) {
+            return back()->with('success', 'Thank you! We will contact you shortly.');
         }
         \App\OtherModel\PropertyEstimate::create($data);
         // The enquiry is saved first; the email is best-effort so the owner never sees a failure.

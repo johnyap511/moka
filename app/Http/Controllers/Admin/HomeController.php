@@ -65,7 +65,8 @@ class HomeController extends Controller
      */
     public function subscribeList()
     {
-        $subs = DB::table('subscribe')->get();
+        // Sign-ups marked spam are kept in the table for the record but not shown.
+        $subs = DB::table('subscribe')->when(\Illuminate\Support\Facades\Schema::hasColumn('subscribe', 'spam'), fn ($q) => $q->where('spam', 0))->get();
         return view('admin.home.subscribeList', compact('subs'));
     }
 

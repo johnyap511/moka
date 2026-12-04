@@ -116,6 +116,46 @@ class FormGuard
     }
 
     /**
+     * Flood guard (4 Dec 2026). On 2 to 4 Dec one network (2.26.150.x, four addresses taking turns) loaded
+     * the pages like a visitor, waited, and posted: 108 accounts, 115 newsletter sign-ups and 19 estimate
+     * requests got through the token and honeypot. A person sends a form once or twice; a run does not.
+     * Counts today's posts of one form from one address and from its network, and all posts of that form
+     * in the hour. Returns the reason the post is over a limit, or null. Pass 0 to skip a limit.
+     * If the count cannot be kept the post is let through, so a cache fault never turns visitors away.
+     */
+    public static function flood(Request $request, string $form, int $perIp, int $perNet, int $perHour = 0): ?string
+    {
+        try {
+            $ip  = (string) $request->ip();
+            $net = str_contains($ip, ':') ? implode(':', array_slice(explode(':', $ip), 0, 4)) : implode('.', array_slice(explode('.', $ip), 0, 3));
+            $day = now()->toDateString();
+            $kIp  = "flood:$form:ip:" . sha1($ip) . ':' . $day;
+            $kNet = "flood:$form:net:" . sha1($net) . ':' . $day;
+            $kHr  = "flood:$form:hour:" . now()->format('YmdH');
+            Cache::add($kIp, 0, 90000);
+            Cache::add($kNet, 0, 90000);
+            if ($perIp && (int) Cache::increment($kIp) > $perIp) {
+                return "more than $perIp from one address in a day";
+            }
+            if ($perNet && (int) Cache::increment($kNet) > $perNet) {
+                return "more than $perNet from one network in a day";
+            }
+            // Counted only for posts that passed the two limits above, so a run from one network
+            // cannot use up the hour for everyone else.
+            if ($perHour) {
+                Cache::add($kHr, 0, 4000);
+                if ((int) Cache::increment($kHr) > $perHour) {
+                    return "more than $perHour in an hour";
+                }
+            }
+
+            return null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
      * May this post trigger an acknowledgement email (Sam, 27 Nov 2026)? An acknowledgement goes to an
      * address the visitor typed, so without a cap a bot could use our forms to email strangers. At most
      * three a day from one connection and one a day to one address; no email if the count cannot be kept.
