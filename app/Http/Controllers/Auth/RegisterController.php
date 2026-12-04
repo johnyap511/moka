@@ -24,11 +24,13 @@ class RegisterController extends Controller
     {
         // 2 to 4 Dec 2026: a bot created 108 accounts named "Test" here; the form had no guard at all.
         // Hidden field filled, no page token, or sent under three seconds after the page loaded: a bot.
+        // A post from a page without the token or the "I am human" box (an old pop-up) goes to the register page, which has both.
+        $to = fn () => str_contains((string) url()->previous(), '/register') ? back() : redirect('/register');
         if (\App\Support\FormGuard::quickBot($request)) {
-            return back()->withErrors(['email' => 'Please try again.'])->onlyInput('name', 'email');
+            return $to()->withErrors(['email' => 'Please try again.'])->onlyInput('name', 'email');
         }
         if (! \App\Support\Turnstile::passes($request)) {
-            return back()->withErrors(['email' => \App\Support\Turnstile::MESSAGE])->onlyInput('name', 'email');
+            return $to()->withErrors(['email' => \App\Support\Turnstile::MESSAGE])->onlyInput('name', 'email');
         }
         $request->validate([
             'name'     => 'required|string|max:255',

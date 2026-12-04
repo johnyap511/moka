@@ -58,6 +58,7 @@
                         <label for="remember">Keep me signed in</label>
                     </div>
 
+                    @include('partials.turnstile')
                     <button type="submit" class="btn btn-teal" style="width:100%; justify-content:center;">
                         Sign In
                     </button>
@@ -76,6 +77,8 @@
 
                 <form method="POST" action="{{ url('/register') }}" class="auth-form" novalidate>
                     @csrf
+                    <input type="hidden" name="ft" value="{{ \App\Support\FormGuard::token() }}">
+                    <input type="text" name="website_url" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
                     <div class="form-group">
                         <label class="form-label" for="regName">Full name</label>
@@ -131,6 +134,7 @@
                         </label>
                     </div>
 
+                    @include('partials.turnstile')
                     <button type="submit" class="btn btn-teal" style="width:100%; justify-content:center;">
                         Create Account
                     </button>

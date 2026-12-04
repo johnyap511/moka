@@ -45,7 +45,10 @@ class LoginController extends Controller
         }
 
         if (! \App\Support\Turnstile::passes($request)) {
-            return back()->withErrors(['email' => \App\Support\Turnstile::MESSAGE])->onlyInput('email');
+            // A sign-in sent from a page that has no "I am human" box (an old pop-up) goes to the sign-in page, which has one.
+            $to = str_contains((string) url()->previous(), '/login') ? back() : redirect('/login');
+
+            return $to->withErrors(['email' => \App\Support\Turnstile::MESSAGE])->onlyInput('email');
         }
 
         // Several records can share one email (a staff login and a guest profile): sign in the admin one.
