@@ -18,6 +18,12 @@
 .sl-do{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .sl-do form{display:inline}.sl-btns{display:flex;gap:6px;flex-wrap:wrap}
 .sl-by{font-size:12px;color:#6b7280}
+.sl-mid{min-width:0}
+.sl-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;font-weight:600;margin-bottom:3px}
+.sl-note-label{margin-top:12px}
+.sl-note{min-height:0;font-size:13px;line-height:1.45;padding:7px 10px}
+.sl-do form.sl-outcome{display:block;width:100%}
+.sl-outcome .form-select{font-size:13px;padding:6px 10px}
 @media (max-width:900px){
   .sl-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px}
   .sl-do{flex-direction:row;flex-wrap:wrap;align-items:center}

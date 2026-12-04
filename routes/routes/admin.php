@@ -142,6 +142,7 @@ Route::get('/subscribe', 'Admin\HomeController@subscribeList');
 Route::get('/setting/admin-roles', 'Admin\AdminRoleController@index')->name('admin.roles.index');
 Route::get('/setting/estimate', 'Admin\SettingController@estimate');
 Route::post('/setting/estimate/{id}/follow-up', 'Admin\SettingController@estimateFollowUp');
+Route::post('/setting/estimate/{id}/outcome', 'Admin\SettingController@estimateOutcome')->where('id', '[0-9]+');
 Route::delete('/setting/estimate/{id}', 'Admin\SettingController@estimateDestroy');
 // Sales > Contact messages: the website contact form, beside the owner estimate requests (Sam, 27 Nov 2026)
 Route::get('/sales/messages', 'Admin\ContactMessageController@index');

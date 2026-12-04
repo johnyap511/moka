@@ -15,32 +15,61 @@ class SettingController extends Controller
      */
     public function estimate(Request $request)
     {
-        // Owner requests from the website estimate form, newest first, with their follow-up status.
-        $show = in_array($request->show, ['new', 'done', 'all'], true) ? $request->show : 'new';   // opens on what still needs a call
+        // Owner requests from the website estimate form, newest first, one tab per outcome (Sam, 4 Dec 2026).
+        $tabs = [
+            'new'        => PropertyEstimate::STATUS_NEW,
+            'contacted'  => PropertyEstimate::STATUS_CONTACTED,
+            'meeting'    => PropertyEstimate::STATUS_MEETING,
+            'signed'     => PropertyEstimate::STATUS_SIGNED,
+            'unsuitable' => PropertyEstimate::STATUS_NOT_SUITABLE,
+        ];
+        $show = $request->show === 'done' ? 'contacted' : $request->show;   // the old "Followed up" link still works
+        $show = ($show === 'all' || isset($tabs[$show])) ? $show : 'new';   // opens on what still needs a call
         $estimates = PropertyEstimate::query()
-            ->when($show === 'new', fn ($q) => $q->where('status', '!=', PropertyEstimate::STATUS_FOLLOWED_UP))
-            ->when($show === 'done', fn ($q) => $q->where('status', PropertyEstimate::STATUS_FOLLOWED_UP))
+            ->when($show !== 'all', fn ($q) => $q->where('status', $tabs[$show]))
             ->orderByDesc('id')->limit(300)->get();
-        $done = PropertyEstimate::where('status', PropertyEstimate::STATUS_FOLLOWED_UP)->count();
-        $counts = ['all' => PropertyEstimate::count(), 'done' => $done];
-        $counts['new'] = $counts['all'] - $done;
+        $byStatus = PropertyEstimate::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $counts = ['all' => (int) $byStatus->sum()];
+        foreach ($tabs as $key => $status) {
+            $counts[$key] = (int) ($byStatus[$status] ?? 0);
+        }
         $userModel = config('auth.providers.users.model');
-        $names = $userModel::whereIn('id', $estimates->pluck('followed_up_by')->filter()->unique())->pluck('name', 'id');
-        return view('admin.setting.estimate', compact('estimates', 'show', 'counts', 'names'));
+        $staff = $estimates->pluck('followed_up_by')->merge($estimates->pluck('outcome_by'))->filter()->unique();
+        $names = $userModel::whereIn('id', $staff)->pluck('name', 'id');
+        return view('admin.setting.estimate', compact('estimates', 'show', 'counts', 'names', 'tabs'));
     }
 
     /**
-     * Mark an owner request as followed up, or put it back to new.
+     * Save the outcome of an owner request (new, contacted, meeting set, signed, not suitable) and its note.
+     */
+    public function estimateOutcome(Request $request, $id)
+    {
+        $estimate = PropertyEstimate::findOrFail($id);
+        $request->validate([
+            'status' => 'required|integer|in:' . implode(',', array_keys(PropertyEstimate::OUTCOMES)),
+            'note'   => 'nullable|string|max:' . PropertyEstimate::NOTE_MAX,
+        ], [
+            'note.max' => 'The note is too long. Keep it under ' . number_format(PropertyEstimate::NOTE_MAX) . ' characters.',
+        ]);
+        $estimate->setOutcome((int) $request->status, auth()->id());
+        $note = trim((string) $request->note);
+        $estimate->note = $note === '' ? null : $note;
+        $estimate->save();
+        $who = trim((string) $estimate->name) ?: 'The request';
+        return back()->with('success', 'Saved. ' . $who . ' is now ' . PropertyEstimate::OUTCOMES[(int) $estimate->status]['label'] . '.');
+    }
+
+    /**
+     * Mark an owner request as followed up, or put it back to new. The page's button before 4 Dec 2026;
+     * kept so a page left open across the deploy still works. Followed up = Contacted.
      */
     public function estimateFollowUp(Request $request, $id)
     {
         $estimate = PropertyEstimate::findOrFail($id);
         $done = $request->boolean('done');
-        $estimate->status = $done ? PropertyEstimate::STATUS_FOLLOWED_UP : PropertyEstimate::STATUS_NEW;
-        $estimate->followed_up_at = $done ? now() : null;
-        $estimate->followed_up_by = $done ? auth()->id() : null;
+        $estimate->setOutcome($done ? PropertyEstimate::STATUS_CONTACTED : PropertyEstimate::STATUS_NEW, auth()->id());
         $estimate->save();
-        return back()->with('success', $done ? 'Marked as followed up.' : 'Put back to new.');
+        return back()->with('success', $done ? 'Marked as contacted.' : 'Put back to new.');
     }
 
     /**
