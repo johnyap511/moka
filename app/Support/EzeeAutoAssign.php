@@ -244,6 +244,12 @@ class EzeeAutoAssign
                 // follows them, whether the system or a person created it. Each
                 // change is written to the assignment log with both figures.
                 if ($amount = $this->amountDrift($ezeeBooking, $booking)) {
+                    // The one exception (Sam, 5 Dec 2026): a booking on price hold was checked
+                    // and keyed by a person, and stays as keyed. See PriceHold.
+                    if (PriceHold::any($amount['chain']->pluck('id')->push($booking->id))) {
+                        $this->tally['held'] = ($this->tally['held'] ?? 0) + 1;
+                        continue;
+                    }
                     if (Lock::isLocked($booking->check_in)) {
                         // Ground rule 17: the month is stamped. Nothing moves; a person sees the difference once.
                         $this->tally['locked'] = ($this->tally['locked'] ?? 0) + 1;

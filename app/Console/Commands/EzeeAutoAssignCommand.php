@@ -42,6 +42,10 @@ class EzeeAutoAssignCommand extends Command
             [[$result['assigned'], $result['adopted'], $result['moved'], $result['repriced'] ?? 0, $result['conflicts'], $result['unmapped'], $result['overwritten'], $result['unchanged'], $result['failed']]]
         );
 
+        if (($result['held'] ?? 0) > 0) {
+            $this->line("Price held by a person, left as keyed: {$result['held']}");
+        }
+
         foreach ($result['detail'] as $row) {
             // Every write is listed, not just the failures: a move relocates a
             // stamped booking on an owner's calendar, so a dry run has to show
